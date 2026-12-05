@@ -1,0 +1,56 @@
+
+services:
+  carros:
+    build: ./dockerfiles/python
+    container_name: carros
+    hostname: carros
+    restart: always
+    volumes:
+      - ./carros:/servico
+    command: python3 /servico/carros.py
+    ports:
+      - "5001:5000"
+  comentarios:
+    build: ./dockerfiles/python
+    container_name: comentarios
+    hostname: comentarios
+    restart: always
+    volumes:
+      - ./comentarios:/servico
+    command: python3 /servico/comentarios.py
+    ports:
+      - "5002:5000"
+  notas:
+    build: ./dockerfiles/python
+    container_name: notas
+    hostname: notas
+    restart: always
+    volumes:
+      - ./notas:/servico
+    command: python3 /servico/notas.py
+    ports:
+      - "5003:5000"
+  banco:
+    image: mysql:8.4
+    container_name: banco
+    hostname: banco
+    restart: always
+    ports:
+      - "5004:3306"
+    volumes:
+      - ./dados:/var/lib/mysql
+      - ./s_car.sql:/docker-entrypoint-initdb.d/s_car.sql
+    environment:
+      - MYSQL_ROOT_PASSWORD=admin
+      - MYSQL_DATABASE=s_car
+    command: --default-time-zone=-03:00 --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+  arquivos:
+    build: ./dockerfiles/nginx
+    container_name: arquivos
+    hostname: arquivos
+    restart: always
+    volumes:
+      - ./imagens:/usr/share/nginx/html
+    ports:
+    - "5005:80"
+
